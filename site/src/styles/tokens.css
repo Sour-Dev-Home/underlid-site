@@ -1,0 +1,35 @@
+/* Every colour, size and duration that more than one place uses. A test holds the colours to it: each is written once, here.
+   They are the app's own (src/theme.ts there). One look by day and by night, as in the app. */
+:root {
+  color-scheme: light;
+
+  --white: #fff;
+  --night: #17206e;
+  --brand: #ff7db8; /* the lid */
+  --shade: #e0509a; /* a lid on the lid */
+  --blush: #ffdcec;
+  --play: #2b38a0;
+  --deep: #0f1652;
+
+  /* The stages. */
+  --wake: #ffd23d;
+  --n1: #ff9466;
+  --n1-shade: #e06f42;
+  --n2: #4fd6b0;
+  --n3: #2c67fc;
+  --rem: #c79bff;
+  --rem-shade: #e2ccff;
+
+  --big: clamp(46px, 7vw, 104px);
+  --head: clamp(26px, 2.6vw, 34px);
+  --text: clamp(18px, 1.4vw, 20px);
+
+  /* One spacing scale: inside a group, between groups, between sections. */
+  --near: 8px;
+  --close: 20px;
+  --apart: clamp(36px, 5vw, 64px);
+  --away: clamp(64px, 9vw, 128px);
+
+  --gap: 24px;
+  --edge: max(20px, calc((100vw - 1160px) / 2));
+}

@@ -1,0 +1,27 @@
+# Local hooks only: nothing is downloaded. Install once per clone: `pre-commit install`.
+# The two scripts are copies from the app's repository, where their tests are.
+default_install_hook_types: [pre-commit, commit-msg]
+default_stages: [pre-commit]
+repos:
+  - repo: local
+    hooks:
+      - id: gitleaks
+        name: gitleaks (staged changes)
+        entry: gitleaks git --pre-commit --staged --redact --no-banner
+        language: system
+        pass_filenames: false
+      - id: check-private
+        name: personal information and local paths (fails if the private list is missing)
+        entry: python scripts/guards/check_private.py
+        language: system
+        types_or: [file, symlink]
+      - id: check-private-message
+        name: personal information in the commit message
+        entry: python scripts/guards/check_private.py
+        language: system
+        stages: [commit-msg]
+      - id: check-files
+        name: signing material, recordings, oversized files
+        entry: python scripts/guards/check_files.py
+        language: system
+        types_or: [file, symlink]

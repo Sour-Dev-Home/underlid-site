@@ -1,0 +1,8 @@
+node_modules/
+
+# Keys and local settings: never committed.
+.env*
+*.pem
+*.key
+.claude/settings.local.json
+.claude/worktrees/

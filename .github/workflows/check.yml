@@ -1,0 +1,71 @@
+# The one check on every pull request and on main. It has no secrets and puts nothing online.
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.event_name == 'push' && format('check-push-{0}', github.run_id) || format('check-{0}', github.ref) }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      # Bumped by hand: the version and the hash together, from the release's checksums file.
+      GITLEAKS_VERSION: 8.30.1
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # gitleaks reads the whole history
+          persist-credentials: false
+      # `python3 -I` ignores PYTHONPATH and the working directory. The guard is main's copy, so a branch can't weaken it; but a
+      # branch that changes this workflow can. The list of private words isn't on GitHub: that check runs in the
+      # local hooks only.
+      - name: No recordings, signing material or oversized files
+        run: |
+          set -euo pipefail
+          git show origin/main:scripts/guards/check_files.py > "$RUNNER_TEMP/check_files.py"
+          git ls-files -z | xargs -0 python3 -I "$RUNNER_TEMP/check_files.py"
+      - name: Only GitHub's no-reply addresses in the commits
+        run: |
+          set -euo pipefail
+          # The whole history: it is short. A pull request's own commits are in it, through GitHub's test merge.
+          emails=$(git log --format='%ae%n%ce' HEAD)
+          bad=$(printf '%s\n' "$emails" | sort -u \
+            | grep -Ev '^$|^([0-9]+\+)?[A-Za-z0-9-]+(\[bot\])?@users\.noreply\.github\.com$|^noreply@github\.com$' \
+            || true)
+          if [ -n "$bad" ]; then
+            echo "A commit's author or committer email is not a GitHub no-reply address (value withheld)."
+            exit 1
+          fi
+      - name: No secrets in the whole history
+        run: |
+          set -euo pipefail
+          # gitleaks reads both files from the scanned tree; a branch must not bring either.
+          for f in .gitleaks.toml .gitleaksignore; do
+            if [ -e "$f" ]; then echo "$f would change what gitleaks reports"; exit 1; fi
+          done
+          cd "$RUNNER_TEMP"
+          curl -fsSL --output gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "$GITLEAKS_SHA256  gitleaks.tar.gz" | sha256sum --check --strict
+          tar -xzf gitleaks.tar.gz gitleaks
+          cd "$GITHUB_WORKSPACE"
+          "$RUNNER_TEMP/gitleaks" git --redact --no-banner --ignore-gitleaks-allow .
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: pnpm
+        run: corepack enable pnpm
+      - name: Frozen install without scripts, types, tests and build
+        env:
+          COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+        run: bash scripts/check.sh

@@ -1,0 +1,70 @@
+/* The top of the start page: the headline stands on the lid, the eye looks out from under it, and five stages lower it. */
+header:has(.hero) { padding-bottom: 0; }
+.hero { text-align: center; padding-bottom: var(--close); }
+.hero p { margin-inline: auto; max-width: 40ch; margin-top: var(--close); font-size: 1.15em; font-weight: 600; }
+.go { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--near) var(--close); }
+
+.night { background: var(--night); color: var(--white); --ring: var(--white); }
+.big-eye { display: block; width: 100%; height: max(250px, 31.67vw); margin-top: -1px; }
+.lid, .ball { transition: transform .7s cubic-bezier(.3, .9, .3, 1); }
+.under { fill: var(--shade); opacity: 0; transition: opacity .3s; }
+[data-stage="N1"] .lid { transform: translateY(150px); }
+[data-stage="N2"] .lid { transform: translateY(272px); }
+[data-stage="N3"] .lid, [data-stage="REM"] .lid { transform: translateY(296px); }
+[data-stage="N1"] .ball { transform: translateY(40px); }
+/* In REM the eye goes on moving, under the lid. Three darts, then it rests. */
+[data-stage="REM"] .under { opacity: .55; animation: dart 3.2s .6s both; }
+@keyframes dart {
+  0%, 100% { transform: none; }
+  8%, 24% { transform: translateX(-130px); }
+  30%, 48% { transform: translateX(150px); }
+  54%, 62% { transform: translateX(-60px); }
+  68%, 88% { transform: translateX(120px); }
+}
+
+.lab { padding: clamp(20px, 3vw, 40px) var(--edge) var(--away); }
+fieldset { border: 0; margin: 0; padding: 0; }
+legend { padding: 0; margin: 0 auto var(--close); font-size: var(--head); }
+.stages { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(6px, 1.4vw, 16px); }
+.stages label { position: relative; display: grid; justify-items: center; align-content: center; gap: 6px; padding: 14px 4px; border-radius: 26px; cursor: pointer; background: var(--ground); color: var(--ink, var(--night)); font-size: clamp(17px, 2vw, 26px); transition: transform .15s; }
+.stages label:hover { transform: translateY(-4px); }
+.stages label:has(:checked) { box-shadow: 0 0 0 4px var(--night), 0 0 0 8px var(--white); }
+.stages label:has(:focus-visible) { outline: 3px dashed var(--white); outline-offset: 12px; }
+.stages input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.eye { width: clamp(44px, 7vw, 84px); height: auto; flex: none; }
+
+/* The stages' colours. An eye on its own colour needs no disc. */
+.Wake { --ground: var(--wake); }
+.N1 { --ground: var(--n1); --lid: var(--n1-shade); }
+.N2 { --ground: var(--n2); }
+.N3 { --ground: var(--n3); --ink: var(--white); }
+.REM { --ground: var(--rem); --lid: var(--rem-shade); }
+.eye .fill { fill: var(--ground); }
+.eye .shade { fill: var(--lid); }
+.eye .ink { fill: none; stroke: var(--ink, var(--night)); stroke-width: 4.5; stroke-linecap: round; }
+
+.waves { margin-top: var(--close); display: grid; }
+.row { display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: center; }
+.row svg { width: 100%; height: clamp(90px, 12vw, 150px); overflow: visible; }
+.row:last-child svg { height: clamp(60px, 7vw, 90px); }
+.row path { fill: none; stroke: var(--line, var(--wake)); stroke-width: 3; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.draw svg { animation: draw 1.1s cubic-bezier(.3, .6, .4, 1) both; }
+@keyframes draw { from { clip-path: inset(-40px 100% -40px 0); } to { clip-path: inset(-40px 0 -40px 0); } }
+[data-stage="N1"] { --line: var(--n1); }
+[data-stage="N2"] { --line: var(--n2); }
+[data-stage="N3"] { --line: var(--white); }
+[data-stage="REM"] { --line: var(--rem); }
+
+.says { display: none; max-width: none; margin-top: var(--close); font-size: clamp(24px, 3vw, 40px); line-height: 1.15; letter-spacing: -.03em; }
+.says b { color: var(--line, var(--wake)); }
+[data-stage="Wake"] .says.Wake, [data-stage="N1"] .says.N1, [data-stage="N2"] .says.N2, [data-stage="N3"] .says.N3, [data-stage="REM"] .says.REM { display: block; }
+.made { font-size: .85em; }
+.lab .made { margin-top: var(--close); }
+
+@media (max-width: 759px) {
+  /* The first half of the waves, or they would run together. */
+  .row { grid-template-columns: minmax(0, 1fr); overflow: hidden; margin-right: calc(-1 * var(--edge)); }
+  .row svg { width: 220%; }
+  .stages label { border-radius: 18px; padding-block: 10px; }
+  .stages label:has(:checked) { box-shadow: 0 0 0 1px var(--night), 0 0 0 4px var(--white); } /* The next one is 6px away. */
+}

@@ -1,0 +1,75 @@
+---
+import { fileURLToPath } from "node:url";
+import { root } from "astro:config/server";
+import { mailLink } from "../../lib/convert.ts";
+import { readRelease } from "../../lib/release.ts";
+import { supportMail } from "../../lib/texts.ts";
+import { settings } from "../../settings.ts";
+import Night from "../components/Night.astro";
+import StageEye from "../components/StageEye.astro";
+import find from "../images/find.webp";
+import five from "../images/five.webp";
+import learn from "../images/learn.webp";
+import Page from "../layouts/Page.astro";
+
+const { released, testflight, appStore } = readRelease(settings);
+const mail = mailLink(supportMail(fileURLToPath(new URL("..", root))), "mail");
+const inside = [
+  ["Wake", "Three nights", "Each one harder than the last."],
+  ["N1", "A whole night", "Hours of sleep as one picture, with ten stops."],
+  ["N2", "A spindle finder", "Move one slider and see what a computer would mark."],
+  ["N3", "Your mix-ups", "Got one wrong? See why, and train on that pair."],
+  ["REM", "Pro view", "Plain black lines on white, closer to a real tool."],
+] as const;
+---
+
+<Page title="Underlid: learn to read sleep" address="/"
+  description="A game for learning to tell the stages of sleep apart in real, anonymised recordings of brain waves.">
+<div class="hero" slot="top">
+<h1>Learn to read sleep</h1>
+<p>Your brain moves through five stages every night. Learn to spot them in real brain waves.</p>
+<p class="go"><a class="button" href="#get">Get Underlid</a>{!released && <span>Not out yet</span>}</p>
+</div>
+<Night />
+
+<section class="paper">
+<h2 class="big">See it. Find it. Name it.</h2>
+<ol class="three">
+<li><img src={learn.src} width={learn.width} height={learn.height} loading="lazy" alt="The app’s page Learn, with a colourful eye for each sign."><h3>Four signs</h3><p>Short lessons, one sign at a time.</p></li>
+<li><img src={find.src} width={find.width} height={find.height} loading="lazy" alt="The app’s lesson on the K-complex: one big wave and a quick burst, marked in yellow."><h3>Marked for you</h3><p>What to look for, right on the waves.</p></li>
+<li><img src={five.src} width={five.width} height={five.height} loading="lazy" alt="The app’s page Play, with today’s five and three nights."><h3>Five a day</h3><p>Five pages a day, the same for everybody.</p></li>
+</ol>
+<p class="made">Pictures from the app’s own tests, with made-up waves. The K-complex is a drawing in the app too.</p>
+</section>
+
+<section class="play"><div class="two">
+<h2 class="big">Then stay up all night</h2>
+<ul class="inside">{inside.map(([stage, title, words]) => <li><StageEye stage={stage} /><div><h3>{title}</h3><p>{words}</p></div></li>)}</ul>
+</div></section>
+
+<section class="blush"><div class="two">
+<h2 class="big">The waves are real</h2>
+<div class="words"><p>They come from a public, anonymised collection of a sleep lab. Its technicians marked every stage by hand.</p>
+<p><a href="https://physionet.org/content/hmc-sleep-staging/1.1/">Haaglanden Medisch Centrum sleep staging database</a> 1.1, D. Alvarez-Estevez and R. Rijsman, PhysioNet, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. We cut and filtered the recordings.</p>
+<p class="notice"><b>Nobody with medical training has checked this app.</b> It is for learning, not for diagnosis. It can’t read your own sleep.</p></div>
+</div></section>
+
+<section class="deep"><div class="two">
+<h2 class="big"><span>No account.</span> <span>No ads.</span> <span>No tracking.</span></h2>
+<div class="words"><p>The app itself sends nothing. Your progress is saved on your device.</p>
+{testflight && <p>In the test version, Apple passes crash reports, usage numbers and your feedback on to us.</p>}
+<p><a href="/privacy">What is saved, and where</a></p></div>
+</div></section>
+
+<section id="get" class="brand"><div class="two">
+<h2 class="big">Get Underlid</h2>
+<div class="words">{released
+  ? <Fragment><p>For iPhone and iPad, free.</p><p><a class="button store" href={appStore}>{testflight ? "Get the test version in TestFlight" : "Get it in the App Store"}</a></p></Fragment>
+  : <Fragment><p>For iPhone and iPad. We’re still building it.</p><p class="wait">App Store: not out yet</p></Fragment>}
+<p>Questions? <Fragment set:html={mail} /></p></div>
+</div></section>
+</Page>
+
+<script>
+  import "../scripts/start.ts";
+</script>

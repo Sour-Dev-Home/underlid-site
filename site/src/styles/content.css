@@ -1,0 +1,24 @@
+/* The rest of the start page, and 404. */
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--apart) var(--gap); margin-top: var(--apart); }
+.three img { border-radius: 28px; margin-bottom: var(--close); }
+/* A little staircase, as in the app's three nights. */
+.three li:nth-child(2) { margin-top: 48px; }
+.three li:nth-child(3) { margin-top: 96px; }
+.three p { margin-top: var(--near); }
+.three + .made { margin-top: var(--apart); }
+
+.inside { display: grid; gap: var(--close); }
+.inside li { display: flex; align-items: center; gap: var(--close); }
+.inside .eye { width: 72px; }
+
+.words { align-self: end; }
+.notice { background: var(--brand); border-radius: 28px; padding: var(--close) 28px; }
+.mail { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+section[id] { scroll-margin-top: 0; }
+
+.missing h2 + p, .missing p + p { margin-top: var(--close); }
+
+@media (max-width: 759px) {
+  .three { grid-template-columns: minmax(0, 1fr); }
+  .three li:nth-child(n) { margin-top: 0; }
+}

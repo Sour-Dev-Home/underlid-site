@@ -1,0 +1,18 @@
+---
+// The app's five cartoon eyes (app/src/Eye.tsx there).
+import type { Stage } from "../scripts/waves.ts";
+
+interface Props {
+  stage: Stage;
+}
+const { stage } = Astro.props;
+---
+
+<svg class={`eye ${stage}`} viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
+<circle class="fill" cx="32" cy="32" r="31"/>
+{stage === "Wake" && <Fragment><circle class="white" cx="32" cy="32" r="19"/><circle class="night" cx="32" cy="32" r="10"/><circle class="white" cx="36" cy="28" r="3.5"/></Fragment>}
+{stage === "N1" && <Fragment><path class="white" d="M13 32a19 19 0 0 0 38 0z"/><path class="night" d="M24 32a10 10 0 1 0 16 0z"/><path class="shade" d="M13 32a19 19 0 0 1 38 0z"/><path class="ink" d="M13 32h38"/></Fragment>}
+{stage === "N2" && <path class="ink" d="M14 30q18 17 36 0M19 38l-4 6M32 41v7M45 38l4 6"/>}
+{stage === "N3" && <path class="ink" d="M12 33q20 15 40 0"/>}
+{stage === "REM" && <Fragment><circle class="shade" cx="32" cy="31" r="19"/><circle class="white" cx="40" cy="31" r="8.5"/><path class="ink" d="M13 35q19 17 38 0"/></Fragment>}
+</svg>

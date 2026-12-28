@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 140 140">
+  <!-- Underlid's mark: a heavy lid, and the eye darting under it. icon.png is this file at 1024 pixels. -->
+  <rect width="140" height="140" fill="#17206e"/>
+  <clipPath id="ball"><circle cx="70" cy="70" r="48"/></clipPath>
+  <g clip-path="url(#ball)">
+    <rect width="140" height="140" fill="#fff"/>
+    <circle cx="83" cy="80" r="25" fill="#17206e"/>
+    <circle cx="92" cy="89" r="6.5" fill="#fff"/>
+    <path d="M20 20H120V70Q70 94 20 70Z" fill="#ff7db8"/>
+  </g>
+</svg>

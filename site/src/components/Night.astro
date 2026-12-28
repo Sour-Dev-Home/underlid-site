@@ -1,0 +1,32 @@
+---
+// The eye under the page's lid, and the five stages that lower it. Without JavaScript it stays awake, with its waves.
+import { lineOf, pathOf, STAGES } from "../scripts/waves.ts";
+import StageEye from "./StageEye.astro";
+
+// What each stage is known by. The words are the app's (its docs/raw-sources/scoring-rules-review.md).
+const LINES = {
+  Wake: ["Awake.", "A steady rhythm called alpha."],
+  N1: ["Drifting off.", "The rhythm is gone, and no other sign has come yet."],
+  N2: ["Asleep.", "Quick bursts called spindles."],
+  N3: ["Deep sleep.", "Tall, slow waves."],
+  REM: ["Eyes on the move.", "They dart under the closed lids."],
+} as const;
+---
+
+<div class="night" data-stage="Wake">
+<svg class="big-eye" viewBox="0 0 1200 380" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<circle class="white" cx="600" cy="60" r="300"/>
+<g class="ball"><circle class="night" cx="600" cy="150" r="142"/><circle class="white" cx="654" cy="204" r="37"/></g>
+<g class="lid"><path class="brand" d="M-1200 -700H2400V0H1200Q600 150 0 0H-1200Z"/><ellipse class="under" cx="600" cy="-50" rx="112" ry="84"/></g>
+</svg>
+<div class="lab">
+<fieldset class="js"><legend>Fall asleep</legend>
+<div class="stages">{STAGES.map((stage) => <label class={stage}><input type="radio" name="stage" value={stage} checked={stage === "Wake"}><StageEye stage={stage} /><span>{stage}</span></label>)}</div>
+</fieldset>
+<div class="waves draw">
+{(["brain", "eyes"] as const).map((row) => <div class="row"><b>{row === "brain" ? "Brain" : "Eyes"}</b><svg viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true"><path data-row={row} d={pathOf(lineOf("Wake", row), 1000, 120)}/></svg></div>)}
+</div>
+<div aria-live="polite">{STAGES.map((stage) => <p class={`says ${stage}`}><b>{LINES[stage][0]}</b> {LINES[stage][1]}</p>)}</div>
+<p class="made">These waves are drawn by us to show the idea. In the app they are real.</p>
+</div>
+</div>
