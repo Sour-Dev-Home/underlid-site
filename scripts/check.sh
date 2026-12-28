@@ -12,11 +12,17 @@ step() {
   echo "ok    $name"
 }
 
+# From inside the folder, not with `--dir`: Corepack takes the pinned version from the package.json where it is started, and
+# elsewhere it downloads the newest pnpm.
+pnpm_in() {
+  (cd "$1" && shift && pnpm "$@")
+}
+
 # Without a tracked lock file there is nothing to freeze the install to.
 step "lock files" git ls-files --error-unmatch -- site/pnpm-lock.yaml site/publish/pnpm-lock.yaml
-step "install" pnpm --dir site install --frozen-lockfile --ignore-scripts
+step "install" pnpm_in site install --frozen-lockfile --ignore-scripts
 # Wrangler, which only a release uses. A lock file that can't be installed must show here and not after the approval.
-step "install of what publishes" pnpm --dir site/publish install --frozen-lockfile --ignore-scripts
-step "types" pnpm --dir site run typecheck
-step "tests" pnpm --dir site run test
-step "build" pnpm --dir site run build
+step "install of what publishes" pnpm_in site/publish install --frozen-lockfile --ignore-scripts
+step "types" pnpm_in site run typecheck
+step "tests" pnpm_in site run test
+step "build" pnpm_in site run build
