@@ -43,8 +43,8 @@ Use a device where no agent runs. Do the parts in this order.
 
 1. **Compute**, **Email Service**, **Email Routing**, **Destination Addresses**: enter the mailbox where you want to read the mail, and
    click the link that Cloudflare sends there.
-2. For `underlid.app`, add the custom address `support` and send it on to that mailbox `[NEEDS VERIFICATION: the exact buttons]`. The
-   domain then needs Cloudflare's MX and SPF records: accept them if it offers to add them.
+2. In **Email Routing**, open `underlid.app`, **Routing Rules**, **Create routing rule** (done so on 2026-12-28): the custom address
+   `support`, sent on to that mailbox. The domain then needs Cloudflare's MX and SPF records: accept them if it offers to add them.
 3. Send a message to `support@underlid.app` from another address and see it arrive.
 
 It is free. It only receives: **an answer goes out from your own mailbox and shows its address.** To answer as `support@underlid.app`
